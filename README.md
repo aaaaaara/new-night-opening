@@ -8,12 +8,33 @@
 
 ## 시작 가이드
 
-- Node.js 18.20.4
+- Node.js 18.20.4 이상
 
 ```
+cp .env.example .env.local   # 키 입력
 yarn
-yarn dev
+yarn dev                     # 프론트 + /api 중계 서버가 함께 뜸
 ```
+
+### 환경 변수
+
+| 이름 | 용도 | 노출 |
+|---|---|---|
+| `DATA_GO_KR_SERVICE_KEY` | 공공데이터포털 인증키 (Decoding) | 서버 전용 |
+| `VITE_APP_KAKAOMAP_API_KEY` | 카카오맵 JS 키 | 브라우저 (도메인 제한 필수) |
+
+### API 구조
+
+브라우저 → `/api/*` (자체 중계 서버) → 공공데이터포털.
+공공 API 키는 서버에만 있고 브라우저 번들에 들어가지 않습니다.
+
+- `GET /api/hospitals?type=&lat=&lng=&q=&status=&page=&size=` : 병원 목록 (진료상태·거리순 정렬, 20개씩)
+- `GET /api/hospital?id=` : 병원 상세
+
+로컬에서는 Vite 개발 서버가 `/api`를 처리하고(`api/_lib/devServer.ts`),
+배포 시에는 `api/*.ts`가 Vercel 함수로 올라갑니다. 핵심 로직은 `api/_lib/handlers.ts`에 있습니다.
+
+사용 공공 API: 국립중앙의료원_전국 병·의원 찾기 서비스 (HsptlAsembySearchService)
 
 ## 기술 스택
 

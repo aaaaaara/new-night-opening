@@ -1,25 +1,36 @@
-import { IHospitals, IHospitalType } from '../types';
+import type { HospitalDetail, HospitalListResponse } from '@shared/api';
+import type { HospitalStatus } from '@shared/hours';
 import { axiosInstance } from './axios';
 
+export interface HospitalListParams {
+  type: string;
+  lat?: number | null;
+  lng?: number | null;
+  q?: string;
+  status?: HospitalStatus | null;
+  page: number;
+  size: number;
+}
+
 const HospitalAPI = {
-  getHospitalTypes: async (): Promise<IHospitalType[]> => {
-    const { data } = await axiosInstance.get('hospitalTypes');
+  getHospitals: async (params: HospitalListParams): Promise<HospitalListResponse> => {
+    const { data } = await axiosInstance.get<HospitalListResponse>('hospitals', {
+      params: {
+        type: params.type,
+        lat: params.lat ?? undefined,
+        lng: params.lng ?? undefined,
+        q: params.q || undefined,
+        status: params.status || undefined,
+        page: params.page,
+        size: params.size,
+      },
+    });
     return data;
   },
-  getHospitals: async (
-    lng: string,
-    lat: string,
-    id: string,
-    page: number,
-    pageSize: number
-  ): Promise<IHospitals[]> => {
-    const { data } = await axiosInstance.get(
-      `hospitals?longitude=${lng}&latitude=${lat}&hospitalType=${id}&pageNo=${page}&numOfRows=${pageSize}`
-    );
-    return data.hospitals;
-  },
-  getHospitalDetail: async (id: string): Promise<IHospitals> => {
-    const { data } = await axiosInstance.get(`hospitals/${id}`);
+  getHospitalDetail: async (id: string): Promise<HospitalDetail> => {
+    const { data } = await axiosInstance.get<HospitalDetail>('hospital', {
+      params: { id },
+    });
     return data;
   },
 };

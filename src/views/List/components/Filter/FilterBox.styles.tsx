@@ -61,11 +61,6 @@ export const FilterBottom = styled.div`
 
   & > button {
     position: relative;
-    display: block;
-    color: #585858;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: -0.96px;
 
     &:first-child::after {
       content: '';
@@ -80,7 +75,17 @@ export const FilterBottom = styled.div`
   }
 `;
 
-export const FilterActive = styled.div``;
+export const FilterButton = styled.button<{ $state: 'idle' | 'on' | 'off' }>`
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: ${(props) => (props.$state === 'on' ? props.theme.primary : '#585858')};
+  font-size: 12px;
+  font-weight: ${(props) => (props.$state === 'on' ? 700 : 500)};
+  letter-spacing: -0.96px;
+  opacity: ${(props) => (props.$state === 'off' ? 0.4 : 1)};
+`;
 
 export const SearchBox = styled.div<{ $isSearchOpen?: boolean }>`
   width: 100%;
@@ -114,4 +119,5 @@ export const SortBox = styled.div`
   justify-content: center;
   gap: 12px;
   margin-bottom: 12px;
+  white-space: nowrap;
 `;

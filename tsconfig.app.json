@@ -25,6 +25,7 @@
       "@const/*": ["src/const/*"],
       "@hooks/*": ["src/hooks/*"],
       "@pages/*": ["src/pages/*"],
+      "@shared/*": ["src/shared/*"],
       "@stores/*": ["src/stores/*"],
       "@styles/*": ["src/styles/*"],
       "@types/*": ["src/types/*"],

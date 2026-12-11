@@ -1,6 +1,5 @@
 import Typography from '@components/Typography/Typography';
-import { faCircleInfo } from '@fortawesome/free-solid-svg-icons';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import infoIconUrl from '../../../../assets/icons/information-line.svg';
 import { useState } from 'react';
 import * as Styles from './Tooltip.styles';
 
@@ -16,7 +15,9 @@ function Tooltip() {
   return (
     <Styles.Container>
       <Typography>{TOOLTIP_TITLE}</Typography>
-      <FontAwesomeIcon icon={faCircleInfo} size="lg" onClick={clickInfoIcon} />
+      <Styles.InfoButton type="button" onClick={clickInfoIcon} aria-label="도움말" aria-expanded={isShow}>
+        <img src={infoIconUrl} width={18} height={18} alt="" />
+      </Styles.InfoButton>
       {isShow && (
         <Styles.Content>
           <Typography variant="body-sm" color="#fff">

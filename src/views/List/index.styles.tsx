@@ -20,3 +20,17 @@ export const Content = styled.div`
     padding: 39px 20px 30px 20px;
     background-color: ${(props) => props.theme.white};
 `;
+
+export const BottomButton = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin-top: -30px;
+  padding: 40px 20px 24px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 45%);
+`;
+
+export const RegionInfo = styled.div`
+  margin-bottom: 12px;
+  text-align: center;
+`;

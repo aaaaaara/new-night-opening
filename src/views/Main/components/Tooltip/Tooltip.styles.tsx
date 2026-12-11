@@ -9,10 +9,16 @@ export const Container = styled.div`
   margin-bottom: 24px;
 `;
 
+export const InfoButton = styled.button`
+  display: flex;
+  padding: 0;
+`;
+
 export const Content = styled.div`
   position: absolute;
-  bottom: -40px;
-  left: 0;
+  top: calc(100% + 8px);
+  left: -7px;
+  white-space: nowrap;
   display: inline-flex;
   padding: 9px 13px 10px 17px;
   justify-content: center;

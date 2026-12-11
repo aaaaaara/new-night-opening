@@ -1,50 +1,53 @@
+import Label from '@components/Label/Label';
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useEffect } from 'react';
+import type { HospitalSummary } from '@shared/api';
+import { formatHHMM, HOSPITAL_STATUS, type HospitalStatus } from '@shared/hours';
 import { useNavigate } from 'react-router-dom';
-import Label from '../../../../components/Label/Label';
 import * as Styles from './ItemCard.styles';
 
-//TODO: interface명 수정
+/** 진료상태별 라벨 스타일 (Label.styles 참고) */
+export const STATUS_LABEL_VARIANT: Record<HospitalStatus, string> = {
+  OPEN: 'active',
+  CLOSING_SOON: 'urgent',
+  CLOSED: 'closed',
+};
+
 interface Props {
-  id: string;
-  state?: string;
-  type: string;
-  name: string;
-  endTime: string;
+  hospital: HospitalSummary;
+  typeName: string;
 }
 
-const END_TEXT = `에 진료종료`;
-function ItemCard({ state, type, name, id, endTime }: Props) {
-  //State
+function formatDistance(meters: number | null) {
+  if (meters === null) return '';
+  return meters < 1000 ? `${meters}m` : `${(meters / 1000).toFixed(1)}km`;
+}
 
-  //Hooks
+function ItemCard({ hospital, typeName }: Props) {
   const navigate = useNavigate();
+  const { id, name, status, todayHours, distance } = hospital;
 
-  //Logic
-
-  const goDetailPage = () => {
-    navigate(`/hospital/${id}`);
-  };
-
-  //Effect
-  useEffect(() => {}, []);
+  const hoursText = todayHours
+    ? `${formatHHMM(todayHours.end)}에 진료 종료`
+    : '오늘 휴진';
 
   return (
-    <Styles.Container onClick={goDetailPage}>
+    <Styles.Container onClick={() => navigate(`/hospital/${id}`, { state: { typeName } })}>
       <Styles.Content>
         <Styles.ItemContainer>
           <Styles.Item>
-            {state && <Label children={state} />}
-            <Label children={type} />
+            <Label variant={STATUS_LABEL_VARIANT[status]}>
+              {HOSPITAL_STATUS[status]}
+            </Label>
+            <Label>{typeName}</Label>
           </Styles.Item>
           <Styles.Item>
             <Styles.TypoHeadingH3>{name}</Styles.TypoHeadingH3>
           </Styles.Item>
           <Styles.Item>
             <Styles.TypoBodyS>
-              {endTime.replace(/(.{2})/, '$1:')}
-              {END_TEXT}
+              {hoursText}
+              {distance !== null && ` · ${formatDistance(distance)}`}
             </Styles.TypoBodyS>
           </Styles.Item>
         </Styles.ItemContainer>

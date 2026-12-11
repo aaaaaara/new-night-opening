@@ -1,32 +1,3 @@
-import { IDutyDateType } from '../const';
-
-//type
-export interface IHospitalType {
-  id: string;
-  name: string;
-}
-
-export interface IDutyDate {
-  day: IDutyDateType;
-  time: string | null;
-}
-
-export interface IHospitals {
-  id: string;
-  types: [
-    {
-      id: string;
-      name: string;
-    }
-  ];
-  name: string;
-  x: number;
-  y: number;
-  address: string;
-  isDuty: boolean;
-  state: string;
-  tel: string;
-  startTime: string;
-  endTime: string;
-  dutyDate: [{ day: IDutyDateType; time: string | null }];
-}
+// 서버 응답 타입은 src/shared/api.ts에서 관리한다
+export type { HospitalDetail, HospitalListResponse, HospitalSummary } from '../shared/api';
+export type { HospitalTypeDef } from '../shared/hospitalTypes';
