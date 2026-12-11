@@ -1,77 +1,75 @@
-import { IDutyDate } from '@/src/types';
 import Typography from '@components/Typography/Typography';
-import { DayTypeKeys, dayTypes } from '../../../../const';
+import {
+  DAY_KEYS,
+  DAY_LABELS,
+  formatHHMM,
+  getKstNow,
+  type DutyHours,
+  type WeeklyHours,
+} from '@shared/hours';
+import phoneIconUrl from '../../../../assets/icons/phone-line.svg';
+import timerIconUrl from '../../../../assets/icons/timer-2-line.svg';
 import * as Styles from './AdditionalInfo.styles';
 
 interface Props {
   tel: string;
-  endTime: string;
-  dutyDates: IDutyDate[];
+  todayHours: DutyHours | null;
+  weeklyHours: WeeklyHours;
+  departments: string[];
 }
 
-function AdditionalInfo({ tel, endTime, dutyDates }: Props) {
-  const convertTimeStr = (dutyDate: string | '') => {
-    if (dutyDate !== null) {
-      const startTime = dutyDate.slice(0, 4).replace(/(.{2})/, '$1:');
-      const endTime = dutyDate
-        .slice(5, dutyDate.length)
-        .replace(/(.{2})/, '$1:');
+function formatRange(hours: DutyHours | undefined) {
+  return hours ? `${formatHHMM(hours.start)} - ${formatHHMM(hours.end)}` : '휴진';
+}
 
-      const time = `${startTime}\r${'-'}\r${endTime}`;
-      return time;
-    }
-  };
+/**
+ * 상세 정보 카드 (피그마 0:1362)
+ * 아이콘 + 항목명(회색) + 값, 아래에 요일별 진료시간.
+ * 피그마의 휴게시간·접수마감은 공공 API에 필드가 없어 표시하지 않는다.
+ */
+function AdditionalInfo({ tel, todayHours, weeklyHours, departments }: Props) {
+  const today = getKstNow().day;
 
   return (
     <Styles.Container>
-      <Styles.Content>
-        <Styles.ContentItem>
-          <Typography variant="body-s" color="#999">
-            {'전화번호'}
-          </Typography>
-        </Styles.ContentItem>
-        <Styles.ContentItem>
-          <Typography variant="body-s">{tel}</Typography>
-        </Styles.ContentItem>
-      </Styles.Content>
-      <Styles.Content>
-        <Styles.ContentItem>
-          <Typography variant="body-s" color="#999">
-            {'진료시간'}
-          </Typography>
-        </Styles.ContentItem>
-        <Styles.ContentItem>
-          <Typography variant="body-s">
-            {endTime.replace(/(.{2})/, '$1:')}
-            {'에 진료종료'}
-          </Typography>
-        </Styles.ContentItem>
-      </Styles.Content>
+      <Styles.Row>
+        <img src={phoneIconUrl} width={18} height={18} alt="" />
+        <Styles.Key>전화번호</Styles.Key>
+        {tel ? (
+          <a href={`tel:${tel}`}>
+            <Typography variant="body-s">{tel}</Typography>
+          </a>
+        ) : (
+          <Typography variant="body-s">-</Typography>
+        )}
+      </Styles.Row>
+      <Styles.Row>
+        <img src={timerIconUrl} width={18} height={18} alt="" />
+        <Styles.Key>진료시간</Styles.Key>
+        <Typography variant="body-s">
+          {todayHours ? `${formatHHMM(todayHours.end)}에 진료 종료` : '오늘 휴진'}
+        </Typography>
+      </Styles.Row>
 
-      <Styles.Content>
-        <Styles.ContentItem>
-          {DayTypeKeys.map((key, idx) => {
-            return (
-              <Styles.DutyDateItem key={idx}>
-                <Typography variant="body-s" color="#999">
-                  {dayTypes[key]}
-                </Typography>
-              </Styles.DutyDateItem>
-            );
-          })}
-        </Styles.ContentItem>
-        <Styles.ContentItem>
-          {dutyDates.map((date) => {
-            return (
-              <Styles.DutyDateItem key={date.day}>
-                <Typography variant="body-s">
-                  {convertTimeStr(date.time) || '-'}
-                </Typography>
-              </Styles.DutyDateItem>
-            );
-          })}
-        </Styles.ContentItem>
-      </Styles.Content>
+      <Styles.Weekly>
+        {DAY_KEYS.map((day) => (
+          <Styles.WeeklyRow key={day}>
+            <Styles.Day $today={day === today}>
+              {DAY_LABELS[day].slice(0, day === 'HOL' ? 3 : 1)}
+            </Styles.Day>
+            <Typography variant="body-s" color={day === today ? '#003C72' : undefined}>
+              {formatRange(weeklyHours[day])}
+            </Typography>
+          </Styles.WeeklyRow>
+        ))}
+      </Styles.Weekly>
+
+      {departments.length > 0 && (
+        <Styles.Departments>
+          <Styles.Key>진료과목</Styles.Key>
+          <Typography variant="body-s">{departments.join(', ')}</Typography>
+        </Styles.Departments>
+      )}
     </Styles.Container>
   );
 }

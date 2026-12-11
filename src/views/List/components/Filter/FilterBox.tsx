@@ -1,73 +1,38 @@
 import Label from '@components/Label/Label';
-import {
-  faArrowDownWideShort,
-  faMagnifyingGlass,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons';
+import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import React, { PropsWithChildren, useState } from 'react';
+import { HOSPITAL_STATUS, type HospitalStatus } from '@shared/hours';
+import { useState } from 'react';
+import { STATUS_LABEL_VARIANT } from '../ItemCard/ItemCard';
+import searchIconUrl from '../../../../assets/icons/search-line.svg';
+import sortIconUrl from '../../../../assets/icons/equalizer-line.svg';
 import * as Styles from './FilterBox.styles';
 
-const labelData = ['진료중', '곧마감', '진료마감'];
+const STATUS_OPTIONS = Object.keys(HOSPITAL_STATUS) as HospitalStatus[];
 
-interface Props extends PropsWithChildren {
-  onClickSearch: () => void;
-  value: string;
-  setValue: React.Dispatch<React.SetStateAction<string>>;
-  onClickLabel: () => void;
-  setLabel: React.Dispatch<React.SetStateAction<string>>;
+interface Props {
+  /** 엔터로 병원명 검색 실행 */
+  onSearch: (keyword: string) => void;
+  selectedStatus: HospitalStatus | null;
+  /** 같은 라벨을 다시 누르면 null(전체) */
+  onSelectStatus: (status: HospitalStatus | null) => void;
 }
 
-function FilterBox({
-  onClickSearch,
-  value,
-  setValue,
-  onClickLabel,
-  setLabel,
-}: Props) {
-  const [isActive, setIsActive] = useState<boolean>(false); //container를 활성/비활성화 하는 style에 대한 state
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false); //검색 노출여부 state
-  const [isSortOpen, setIsSortOpen] = useState<boolean>(false); //sorting 노출여부 state
-  const [seletedLabel, setSeletedLabel] = useState<number>(); //선택한 라벨 state
-
-  /*
-    1. 버튼을 클릭하면 검색창영역이 활성화
-    2. 검색 or 정렬버튼 클릭시 이전 (검색 or 정렬)값 초기화
-  */
-
-  // UI에 관한 함수
-  const onClickSearchButton = () => {
-    setIsActive(true);
-    setIsSearchOpen(true);
-    setIsSortOpen(false);
-  };
-
-  const onClickSortButton = () => {
-    setIsActive(true);
-    setIsSortOpen(true);
-    setIsSearchOpen(false);
-  };
+/**
+ * 리스트 상단 필터 (기획 v1.3)
+ * 1. 검색하기/정렬 버튼을 누르면 검색창 또는 상태 라벨이 펼쳐진다.
+ * 2. X 버튼을 누르면 닫히고 검색어·상태 선택이 초기화된다.
+ */
+function FilterBox({ onSearch, selectedStatus, onSelectStatus }: Props) {
+  const [openPanel, setOpenPanel] = useState<'search' | 'sort' | null>(null);
+  const [keyword, setKeyword] = useState<string>('');
+  const isActive = openPanel !== null;
 
   const onCloseFilter = () => {
-    setIsActive(false);
-    setIsSortOpen(false);
-    setIsSearchOpen(false);
-    setValue('');
-  };
-
-  //검색
-  const goSearch = (e: any) => {
-    if (e.key === 'Enter') {
-      onClickSearch();
-      onCloseFilter();
-    }
-  };
-
-  //상태 라벨 버튼
-  const SelectedFilter = (idx: number, label: string) => {
-    setLabel(label); //상태 선택 state
-    onClickLabel(); //데이터 필터링 로직 함수
-    setSeletedLabel(idx); //UI 변경 state
+    setOpenPanel(null);
+    setKeyword('');
+    onSearch('');
+    onSelectStatus(null);
   };
 
   return (
@@ -79,46 +44,67 @@ function FilterBox({
               icon={faXmark}
               onClick={onCloseFilter}
               color="#EBEBEB"
+              aria-label="필터 닫기"
             />
           </Styles.CloseButton>
         )}
         <Styles.Filter>
           <Styles.FilterTop>
-            {isSearchOpen && (
-              <Styles.SearchBox $isSearchOpen={isSearchOpen}>
+            {openPanel === 'search' && (
+              <Styles.SearchBox $isSearchOpen>
                 <input
                   type="search"
                   placeholder="무엇을 찾고 싶으세요?"
-                  value={value}
-                  onChange={(e) => setValue(e.target.value)}
-                  onKeyDown={(e) => goSearch(e)}
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+                      onSearch(keyword.trim());
+                    }
+                  }}
+                  autoFocus
                 />
               </Styles.SearchBox>
             )}
 
-            {isSortOpen && (
+            {openPanel === 'sort' && (
               <Styles.SortBox>
-                {labelData.map((label, idx) => (
+                {STATUS_OPTIONS.map((status) => (
                   <Label
-                    key={idx}
-                    onClick={() => SelectedFilter(idx, label)}
-                    variant={seletedLabel === idx ? 'active' : 'disabled'}
+                    key={status}
+                    onClick={() =>
+                      onSelectStatus(selectedStatus === status ? null : status)
+                    }
+                    variant={
+                      selectedStatus === status
+                        ? STATUS_LABEL_VARIANT[status]
+                        : 'disabled'
+                    }
                   >
-                    {label}
+                    {HOSPITAL_STATUS[status]}
                   </Label>
                 ))}
               </Styles.SortBox>
             )}
           </Styles.FilterTop>
           <Styles.FilterBottom>
-            <button onClick={onClickSearchButton}>
-              <FontAwesomeIcon icon={faMagnifyingGlass} />
+            {/* 피그마 0:889, 0:1124 — 펼친 쪽은 강조, 다른 쪽은 흐리게 */}
+            <Styles.FilterButton
+              type="button"
+              onClick={() => setOpenPanel('search')}
+              $state={openPanel === null ? 'idle' : openPanel === 'search' ? 'on' : 'off'}
+            >
+              <img src={searchIconUrl} width={19} height={19} alt="" />
               검색하기
-            </button>
-            <button onClick={onClickSortButton}>
-              <FontAwesomeIcon icon={faArrowDownWideShort} />
+            </Styles.FilterButton>
+            <Styles.FilterButton
+              type="button"
+              onClick={() => setOpenPanel('sort')}
+              $state={openPanel === null ? 'idle' : openPanel === 'sort' ? 'on' : 'off'}
+            >
+              <img src={sortIconUrl} width={19} height={19} alt="" />
               정렬
-            </button>
+            </Styles.FilterButton>
           </Styles.FilterBottom>
         </Styles.Filter>
       </Styles.FilterContainer>

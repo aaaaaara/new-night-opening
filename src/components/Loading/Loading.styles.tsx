@@ -9,13 +9,13 @@ const spinner = keyframes`
   }
 `;
 
-export const Container = styled.div`
-  position: absolute;
-  top: 20%;
+export const Container = styled.div<{ $inline?: boolean }>`
+  position: ${(props) => (props.$inline ? 'relative' : 'absolute')};
+  top: ${(props) => (props.$inline ? '0' : '20%')};
   left: 50%;
   width: 40px;
   height: 40px;
-  margin-left: -20px;
+  margin: ${(props) => (props.$inline ? '16px 0 16px -20px' : '0 0 0 -20px')};
   border: 5px solid ${(props) => props.theme.primary};
   border-top-color: transparent;
   border-radius: 50%;

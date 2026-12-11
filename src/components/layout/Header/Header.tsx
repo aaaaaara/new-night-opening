@@ -1,5 +1,6 @@
 import Typography from '@components/Typography/Typography';
-import { faArrowLeft, faHouseMedical } from '@fortawesome/free-solid-svg-icons';
+import logoUrl from '../../../assets/icons/modunuri-logo.svg';
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useHeaderTitleStore } from '@stores/headerTitle';
 import Theme from '@styles/Theme';
@@ -46,7 +47,7 @@ function Header() {
         )}
         <Styles.TitleWrap>
           {isShowLogo ? (
-            <FontAwesomeIcon icon={faHouseMedical} size="lg" color="white" />
+            <img src={logoUrl} width={102} height={18} alt="modunuri" />
           ) : (
             <Typography color={Theme.white}>{headerTitle}</Typography>
           )}

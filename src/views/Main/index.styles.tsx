@@ -14,12 +14,24 @@ export const MainDescription = styled.div`
   padding: 0 20px;
 
   & > h2 {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 12px;
     font-size: 40px;
-    color: ${(props) => props.theme.white};
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.8px;
+    color: rgba(255, 255, 255, 0.5);
+
+    & > span:first-child {
+      color: ${(props) => props.theme.white};
+    }
   }
   & > p {
-    color: ${(props) => props.theme.white};
-    opacity: 0.4;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.28px;
+    color: rgba(255, 255, 255, 0.4);
     white-space: pre-line;
   }
 `;

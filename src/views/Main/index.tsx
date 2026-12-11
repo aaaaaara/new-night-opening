@@ -1,108 +1,42 @@
-import HospitalAPI from '@apis/hospitals';
 import BadgeButton from '@components/button/BadgeButton/BadgeButton';
 import SearchInput from '@components/SearchInput/SearchInput';
-import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { HOSPITAL_TYPES } from '@shared/hospitalTypes';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IHospitalType } from '../../types';
 import Tooltip from './components/Tooltip/Tooltip';
 import * as Styles from './index.styles';
 
-const MAIN_TITLE = '병원 찾기(임시)';
-const MAIN_DESCRIPTION = `퇴근 후에 급히 병원을 가야 할 때, \n 지금 진료중인 병원을 찾고싶다.(설명)`;
+// 피그마 93:44 — 첫 줄은 흰색, 나머지 줄은 반투명
+const MAIN_TITLE = ['새로운 차원의', '디지털', '병원 찾기'];
+const MAIN_DESCRIPTION = `퇴근 후에 급히 병원을 가야 할 때,\n지금 진료중인 병원을 찾고싶다.(설명)`;
 
 /**
- * 병원 타입 찾기 기능
- * 1. input에 병원 타입을 입력.
- * 2. 병원타입 데이터에서 입력한 값이 포함된 병원타입을 필터링
+ * 메인 (기획 v1.1~1.3)
+ * 1. 검색창에 입력한 값이 포함된 병원타입 버튼만 보여준다.
+ * 2. 병원타입 버튼을 누르면 해당 타입의 리스트 페이지로 이동한다.
+ * 병원타입은 바뀌지 않는 데이터라 API 대신 상수(HOSPITAL_TYPES)로 관리한다.
  */
-
 function MainView() {
-  // State
-
-  const [searchValue, setSearchValue] = useState<string>(''); //input value 저장 state
-  const [hospitalTypes, setHospitalTypes] = useState<IHospitalType[]>([]);
-  const [filterHospitalType, setFilterHospitalType] =
-    useState<IHospitalType[]>();
-
-  const [userLocation, setUserLocation] = useState<{
-    longitudeStr: string; //경도 x
-    latitudeStr: string; //위도 y
-  }>({ longitudeStr: '', latitudeStr: '' }); //위치정보
-
-  // Hooks
+  const [searchValue, setSearchValue] = useState<string>('');
   const navigate = useNavigate();
 
-  // API
-  const getHospitalTypesQuery = useQuery({
-    queryKey: ['getHospitalTypesQuery'],
-    queryFn: HospitalAPI.getHospitalTypes,
-    refetchOnWindowFocus: false,
-  });
-  /* 추후 삭제: 쿼리키 => 리액트쿼리에서 캐싱을 하는데 쿼리키로 변동된 데이터가 없을 경우 api호출을 하지 않음으로 불필요한 api호출 및 리랜더를 방지할 수 있다 */
+  const filteredTypes = useMemo(
+    () => HOSPITAL_TYPES.filter((type) => type.name.includes(searchValue.trim())),
+    [searchValue]
+  );
 
-  //Logic
-  const hospitalTypeSearch = () => {
-    const hospitalType = hospitalTypes.filter((type) =>
-      type.name.includes(searchValue)
-    );
-    setFilterHospitalType(hospitalType);
+  const goToListPage = (typeId: string) => {
+    navigate(`/hospitals?hospitalType=${typeId}`);
   };
 
-  const goToListPage = (
-    lng: string,
-    lat: string,
-    id: string,
-    page: number,
-    pageSize: number
-  ) => {
-    navigate(
-      `hospitals?longitude=${lng}&latitude=${lat}&hospitalType=${id}&pageNo=${page}&numOfRows=${pageSize}`
-    );
-  };
-
-  //유저 위치 가져오기
-  const getUserLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        //success
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          const latitudeStr = latitude.toString();
-          const longitudeStr = longitude.toString();
-          setUserLocation({ longitudeStr, latitudeStr });
-          console.log(longitude, latitude);
-        },
-        //error
-        (error) => {
-          console.log('Error get user Location:', error);
-        }
-      );
-    } else {
-      //브라우저 지원 하지 않음
-      console.log('Geolocation is not supported by this browser');
-    }
-  };
-
-  // Effect
-  useEffect(() => {
-    if (getHospitalTypesQuery.data) {
-      setHospitalTypes(getHospitalTypesQuery.data);
-    }
-  }, [getHospitalTypesQuery.data]);
-  /* 추후 삭제: 변동 없는 Data의 경우는 front에서 상수로 관리하는 편이 낫다 무의미한 api호출을 하지 않아도 됨 */
-
-  useEffect(() => {
-    hospitalTypeSearch();
-  }, [hospitalTypes, searchValue]);
-
-  useEffect(() => {
-    getUserLocation();
-  }, []);
   return (
     <Styles.Container>
       <Styles.MainDescription>
-        <h2>{MAIN_TITLE}</h2>
+        <h2>
+          {MAIN_TITLE.map((line) => (
+            <span key={line}>{line}</span>
+          ))}
+        </h2>
         <p>{MAIN_DESCRIPTION}</p>
       </Styles.MainDescription>
       <Styles.Content>
@@ -110,27 +44,21 @@ function MainView() {
         <SearchInput
           searchValue={searchValue}
           setSearchValue={setSearchValue}
-          onClick={hospitalTypeSearch}
+          onClick={() => {
+            // 검색 결과가 하나뿐이면 바로 이동
+            if (filteredTypes.length === 1) goToListPage(filteredTypes[0].id);
+          }}
         />
         <Styles.BadgeButtonWrap>
           <Styles.BadgeButtonInner>
-            {filterHospitalType &&
-              filterHospitalType.map((type) => (
-                <BadgeButton
-                  type={type.name}
-                  id={type.id}
-                  key={type.id}
-                  onClick={() => {
-                    goToListPage(
-                      userLocation.longitudeStr,
-                      userLocation.latitudeStr,
-                      type.id,
-                      1,
-                      20
-                    );
-                  }}
-                />
-              ))}
+            {filteredTypes.map((type) => (
+              <BadgeButton
+                key={type.id}
+                id={type.id}
+                type={type.name}
+                onClick={() => goToListPage(type.id)}
+              />
+            ))}
           </Styles.BadgeButtonInner>
         </Styles.BadgeButtonWrap>
       </Styles.Content>

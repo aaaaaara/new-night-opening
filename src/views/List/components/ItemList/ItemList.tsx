@@ -1,27 +1,21 @@
-import { IHospitals } from '../../../../types';
+import type { HospitalSummary } from '@shared/api';
 import ItemCard from '../ItemCard/ItemCard';
 import * as Styles from './ItemList.styles';
+
 interface Props {
-  data: IHospitals[];
-  type: string;
-  targetRef: React.ForwardedRef<HTMLDivElement>;
+  data: HospitalSummary[];
+  typeName: string;
+  /** 무한 스크롤 감지용 요소 */
+  targetRef: React.RefObject<HTMLDivElement>;
 }
 
-function ItemList({ data, type, targetRef }: Props) {
+function ItemList({ data, typeName, targetRef }: Props) {
   return (
     <Styles.Container>
-      {data &&
-        data.map((hospitalData) => (
-          <ItemCard
-            key={hospitalData.id}
-            id={hospitalData.id}
-            type={type}
-            name={hospitalData.name}
-            state={hospitalData?.state}
-            endTime={hospitalData?.endTime}
-          />
-        ))}
-      <div ref={targetRef}></div>
+      {data.map((hospital) => (
+        <ItemCard key={hospital.id} hospital={hospital} typeName={typeName} />
+      ))}
+      <div ref={targetRef} aria-hidden="true" />
     </Styles.Container>
   );
 }
