@@ -1,4 +1,4 @@
-const icon = '';
+export const icon = ''; // 아래 SVG 메모 보관용
 
 /*
     메인
